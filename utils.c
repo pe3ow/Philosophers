@@ -6,7 +6,7 @@
 /*   By: lbardet- <lbardet-@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/10 06:32:44 by lbardet-          #+#    #+#             */
-/*   Updated: 2026/01/14 04:02:19 by lbardet-         ###   ########.fr       */
+/*   Updated: 2026/01/20 08:40:48 by lbardet-         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,12 +14,26 @@
 
 void	clean_exit(t_p *p, t_data *data, int code)
 {
+	int	i;
+
+	if (data && data->forks)
+	{
+		i = 0;
+		while (i < data->num_philos)
+		{
+			pthread_mutex_destroy(&data->forks[i]);
+			i++;
+		}
+		free(data->forks);
+	}
+	if (data)
+		pthread_mutex_destroy(&data->print_mutex);
+	if (p)
+		free(p);
 	if (code == 1)
 		ft_printf("Error: Invalid arguments\n");
 	else if (code == 2)
 		ft_printf("Error: Wrong number of arguments\n");
-	free(p);
-	free(data);
 	exit(code);
 }
 

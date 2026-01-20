@@ -6,7 +6,7 @@
 /*   By: lbardet- <lbardet-@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/10 03:09:41 by lbardet-          #+#    #+#             */
-/*   Updated: 2026/01/14 03:53:40 by lbardet-         ###   ########.fr       */
+/*   Updated: 2026/01/20 09:09:55 by lbardet-         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -52,8 +52,12 @@ long	get_timestamp(t_p *p);
 void	print_action(t_p *p, char *action);
 void	destroy_mutexes(t_p *p, pthread_mutex_t *forks);
 void	wait_threads(t_p *p, pthread_t monitor);
-void	monitor_routine(t_p *p);
+void	*monitor_routine(void *arg);
 void	take_forks_even(t_p *philo);
 void	take_forks_odd(t_p *philo);
+void	*one_philo(void *arg);
+void	ft_usleep(long time_ms, t_data *data);
+void	start_threads(t_p *p, t_data *data, pthread_t *monitor);
+void	init_philos(t_p *p, t_data *data);
 
 #endif
