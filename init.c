@@ -5,73 +5,64 @@
 /*                                                    +:+ +:+         +:+     */
 /*   By: lbardet- <lbardet-@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/01/10 07:05:45 by lbardet-          #+#    #+#             */
-/*   Updated: 2026/01/20 09:16:11 by lbardet-         ###   ########.fr       */
+/*   Created: 2026/01/23 13:39:03 by lbardet-          #+#    #+#             */
+/*   Updated: 2026/01/23 13:39:03 by lbardet-         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "philosophers.h"
+#include "philo.h"
 
-void	init_philos(t_p *p, t_data *data)
+static int	init_mutexes(t_rules *rules)
 {
 	int	i;
 
+	rules->forks = malloc(sizeof(pthread_mutex_t)
+			* rules->nb_philo);
+	if (!rules->forks)
+		return (1);
 	i = 0;
-	while (i < data->num_philos)
+	while (i < rules->nb_philo)
 	{
-		pthread_mutex_init(&data->forks[i], NULL);
-		p[i].id = i + 1;
-		p[i].left_fork = &data->forks[i];
-		p[i].right_fork = &data->forks[(i + 1) % data->num_philos];
-		p[i].last_meal = data->start_time;
-		p[i].meals_eaten = 0;
-		p[i].data = data;
+		if (pthread_mutex_init(&rules->forks[i], NULL))
+			return (1);
 		i++;
 	}
+	if (pthread_mutex_init(&rules->print, NULL))
+		return (1);
+	if (pthread_mutex_init(&rules->death, NULL))
+		return (1);
+	return (0);
 }
 
-void	start_threads(t_p *p, t_data *data, pthread_t *monitor)
+static int	init_philos(t_rules *rules)
 {
 	int	i;
 
-	if (data->num_philos == 1)
-	{
-		pthread_create(&p[0].thread, NULL, one_philo, &p[0]);
-		return ;
-	}
-
+	rules->philos = malloc(sizeof(t_philo)
+			* rules->nb_philo);
+	if (!rules->philos)
+		return (1);
 	i = 0;
-	while (i < data->num_philos)
+	while (i < rules->nb_philo)
 	{
-		if (p[i].id % 2 == 0)
-			ft_usleep(10, data);
-		pthread_create(&p[i].thread, NULL, routine, &p[i]);
+		rules->philos[i].id = i + 1;
+		rules->philos[i].meals_eaten = 0;
+		rules->philos[i].last_meal = get_time();
+		rules->philos[i].left_fork = &rules->forks[i];
+		rules->philos[i].right_fork = &rules->forks[(i + 1) % rules->nb_philo];
+		rules->philos[i].rules = rules;
 		i++;
 	}
-
-	pthread_create(monitor, NULL, monitor_routine, p);
+	return (0);
 }
 
-void	*monitor_routine(void *arg)
+int	init_all(t_rules *rules, char **av)
 {
-	t_p	*p;
-	int	i;
-
-	p = (t_p *)arg;
-	while (!p->data->someone_died)
-	{
-		i = 0;
-		while (i < p->data->num_philos)
-		{
-			if (get_time_in_ms() - p[i].last_meal > p->data->time_to_die)
-			{
-				print_action(&p[i], "died");
-				p->data->someone_died = 1;
-				return (NULL);
-			}
-			i++;
-		}
-		usleep(1000);
-	}
-	return (NULL);
+	(void)av;
+	rules->someone_dead = 0;
+	if (init_mutexes(rules))
+		return (1);
+	if (init_philos(rules))
+		return (1);
+	return (0);
 }

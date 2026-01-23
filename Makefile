@@ -1,39 +1,34 @@
 NAME = philo
 
-CC = gcc
-CFLAGS = -Wall -Wextra -Werror -pthread -g3
+CC = cc
+CFLAGS = -Wall -Wextra -Werror -pthread -g
 RM = rm -f
 
-SRCS = main.c utils.c utils2.c init.c
+SRCS = main.c \
+       init.c \
+       utils.c \
+       actions.c \
+       simulation.c \
+       monitor.c \
+       free.c
+
 OBJS = $(SRCS:.c=.o)
 
-LIBFT = Libft/libft.a
-PRINTF = ft_printf/libftprintf.a
-INCLUDES = -I ./Libft -I ./ft_printf -I .
+INCLUDES = philo.h
 
 all: $(NAME)
 
-$(NAME): $(OBJS) $(LIBFT) $(PRINTF)
-	$(CC) $(CFLAGS) $(OBJS) $(LIBFT) $(PRINTF) -o $(NAME)
+$(NAME): $(OBJS)
+	$(CC) $(CFLAGS) $(OBJS) -o $(NAME)
 
-%.o: %.c philosophers.h
+%.o: %.c $(INCLUDES)
 	$(CC) $(CFLAGS) -c $< -o $@
-
-$(LIBFT):
-	make -C Libft
-
-$(PRINTF):
-	make -C ft_printf
 
 clean:
 	$(RM) $(OBJS)
-	make clean -C Libft
-	make clean -C ft_printf
 
 fclean: clean
 	$(RM) $(NAME)
-	make fclean -C Libft
-	make fclean -C ft_printf
 
 re: fclean all
 
